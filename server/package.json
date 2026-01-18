@@ -1,0 +1,22 @@
+{
+  "name": "@hex-game/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node out/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hex-game/shared": "workspace:*",
+    "@msgpack/msgpack": "^3.0.0",
+    "ws": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.5.10",
+    "tsx": "^4.7.0",
+    "typescript": "^5.5.4"
+  }
+}

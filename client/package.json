@@ -1,0 +1,33 @@
+{
+  "name": "@hex-game/client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hex-game/shared": "workspace:*",
+    "@msgpack/msgpack": "^3.0.0",
+    "@pixi/graphics-smooth": "^1.1.0",
+    "clsx": "^2.1.0",
+    "fflate": "^0.8.2",
+    "pixi.js": "^7.4.2",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tailwind-merge": "^2.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@vitejs/plugin-react-swc": "^3.6.0",
+    "autoprefixer": "^10.4.17",
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.5.4",
+    "vite": "^5.0.12"
+  }
+}

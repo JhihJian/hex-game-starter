@@ -1,0 +1,21 @@
+{
+  "name": "@hex-game/shared",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./out/index.js",
+  "types": "./out/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./out/index.d.ts",
+      "import": "./out/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf out"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4"
+  }
+}

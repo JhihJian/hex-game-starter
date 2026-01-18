@@ -1,0 +1,21 @@
+{
+  "name": "hexagon-game-starter",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "pnpm --filter client --filter server --parallel run dev",
+    "dev:client": "pnpm --filter client run dev",
+    "dev:server": "pnpm --filter server run dev",
+    "build": "pnpm --filter shared run build && pnpm --filter client run build && pnpm --filter server run build",
+    "build:client": "pnpm --filter client run build",
+    "build:server": "pnpm --filter server run build",
+    "build:shared": "pnpm --filter shared run build",
+    "clean": "rimraf **/node_modules **/dist **/out",
+    "typecheck": "pnpm -r run typecheck"
+  },
+  "devDependencies": {
+    "rimraf": "^5.0.7",
+    "typescript": "^5.5.4"
+  }
+}
