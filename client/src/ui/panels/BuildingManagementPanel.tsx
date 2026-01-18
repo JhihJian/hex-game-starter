@@ -9,6 +9,16 @@ import {
   type ITileData,
   type PlayerResources,
 } from "@hex-game/shared";
+import { Panel } from "../components/Panel";
+import { Button } from "../components/Button";
+import {
+  BUILDING_NAMES,
+  BUILDING_ICONS,
+  BUILDING_DESCRIPTIONS,
+  RESOURCE_ICONS,
+  getUpgradeCost,
+  canAfford,
+} from "../../constants/game";
 
 interface BuildingManagementPanelProps {
   tileData: ITileData;
@@ -17,50 +27,7 @@ interface BuildingManagementPanelProps {
   onDemolish: () => void;
 }
 
-const BUILDING_NAMES: Record<BuildingType, string> = {
-  [BuildingType.None]: "None",
-  [BuildingType.Farm]: "Farm",
-  [BuildingType.LumberMill]: "Lumber Mill",
-  [BuildingType.Mine]: "Mine",
-  [BuildingType.Warehouse]: "Warehouse",
-  [BuildingType.House]: "House",
-};
-
-const BUILDING_ICONS: Record<BuildingType, string> = {
-  [BuildingType.None]: "",
-  [BuildingType.Farm]: "🌾",
-  [BuildingType.LumberMill]: "🪓",
-  [BuildingType.Mine]: "⛏️",
-  [BuildingType.Warehouse]: "🏪",
-  [BuildingType.House]: "🏠",
-};
-
-const RESOURCE_ICONS: Record<ResourceType, string> = {
-  [ResourceType.Wood]: "🪵",
-  [ResourceType.Stone]: "🪨",
-  [ResourceType.Food]: "🌾",
-  [ResourceType.Gold]: "💰",
-};
-
-// 建筑基础成本
-const BUILDING_BASE_COST: Record<BuildingType, Partial<Record<ResourceType, number>>> = {
-  [BuildingType.None]: {},
-  [BuildingType.Farm]: { [ResourceType.Wood]: 20 },
-  [BuildingType.LumberMill]: { [ResourceType.Wood]: 10, [ResourceType.Stone]: 5 },
-  [BuildingType.Mine]: { [ResourceType.Wood]: 30, [ResourceType.Stone]: 10 },
-  [BuildingType.House]: { [ResourceType.Wood]: 25, [ResourceType.Stone]: 15 },
-  [BuildingType.Warehouse]: { [ResourceType.Wood]: 40, [ResourceType.Stone]: 20 },
-};
-
-// 建筑基础产量
-const BUILDING_BASE_PRODUCTION: Record<BuildingType, string> = {
-  [BuildingType.None]: "",
-  [BuildingType.Farm]: "+5 Food/tick",
-  [BuildingType.LumberMill]: "+3 Wood/tick",
-  [BuildingType.Mine]: "+2 Stone, +1 Gold/tick",
-  [BuildingType.House]: "+1 Gold/tick",
-  [BuildingType.Warehouse]: "Storage +100",
-};
+const MAX_LEVEL = 5;
 
 export function BuildingManagementPanel({
   tileData,
@@ -73,44 +40,34 @@ export function BuildingManagementPanel({
     return null;
   }
 
-  const maxLevel = 5;
-  const canUpgrade = tileData.buildingLevel < maxLevel;
-
-  // 计算升级成本
-  const baseCost = BUILDING_BASE_COST[tileData.building];
-  const upgradeCost: Partial<Record<ResourceType, number>> = {};
-  for (const [resource, amount] of Object.entries(baseCost)) {
-    upgradeCost[resource as ResourceType] = amount * tileData.buildingLevel;
-  }
-
-  // 检查是否有足够资源升级
-  const canAffordUpgrade = Object.entries(upgradeCost).every(
-    ([resource, amount]) => resources[resource as ResourceType] >= amount
-  );
+  const canUpgrade = tileData.buildingLevel < MAX_LEVEL;
+  const upgradeCost = getUpgradeCost(tileData.building, tileData.buildingLevel);
+  const canAffordUpgrade = canAfford(resources, upgradeCost);
 
   // 计算当前产量（考虑等级加成）
   const multiplier = 1 + (tileData.buildingLevel - 1) * 0.5;
-  const currentProduction = BUILDING_BASE_PRODUCTION[tileData.building];
 
   return (
-    <div className="panel p-4 min-w-[250px]">
-      <h2 className="text-lg font-bold text-white mb-3 text-center">Manage Building</h2>
+    <Panel className="min-w-[280px]">
+      <h2 className="text-lg font-bold text-white mb-4 text-center">建筑管理</h2>
 
       {/* 建筑信息 */}
       <div className="mb-4 p-3 bg-black/30 rounded-lg">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-3xl">{BUILDING_ICONS[tileData.building]}</span>
+        <div className="flex items-center gap-3 mb-2">
+          <span className="text-4xl">{BUILDING_ICONS[tileData.building]}</span>
           <div>
-            <div className="text-white font-bold">{BUILDING_NAMES[tileData.building]}</div>
-            <div className="text-white/70 text-sm">Level {tileData.buildingLevel}</div>
+            <div className="text-white font-bold text-lg">
+              {BUILDING_NAMES[tileData.building]}
+            </div>
+            <div className="text-white/70 text-sm">等级 {tileData.buildingLevel}</div>
           </div>
         </div>
 
         {/* 产量信息 */}
-        <div className="text-sm text-white/80 mt-2">
-          <div className="text-white/50">Production:</div>
+        <div className="text-sm text-white/80 mt-3 pt-3 border-t border-white/10">
+          <div className="text-white/50 mb-1">产量</div>
           <div className="text-green-400">
-            {currentProduction} (×{multiplier.toFixed(1)})
+            {BUILDING_DESCRIPTIONS[tileData.building]} (×{multiplier.toFixed(1)})
           </div>
         </div>
       </div>
@@ -118,52 +75,51 @@ export function BuildingManagementPanel({
       {/* 操作按钮 */}
       <div className="space-y-2">
         {/* 升级按钮 */}
-        <button
-          onClick={onUpgrade}
-          disabled={!canUpgrade || !canAffordUpgrade}
-          className={`
-            w-full p-3 rounded-lg border-2 transition-all
-            ${
-              canUpgrade && canAffordUpgrade
-                ? "border-blue-500 hover:bg-blue-500/20 cursor-pointer"
-                : "border-gray-600 opacity-50 cursor-not-allowed"
-            }
-          `}
-        >
-          <div className="text-white font-medium mb-1">
-            {canUpgrade ? `Upgrade to Level ${tileData.buildingLevel + 1}` : "Max Level"}
-          </div>
+        <div>
+          <Button
+            variant="primary"
+            fullWidth
+            onClick={onUpgrade}
+            disabled={!canUpgrade || !canAffordUpgrade}
+            className="py-3"
+          >
+            <div className="flex flex-col items-center gap-1">
+              <span className="font-medium">
+                {canUpgrade ? `升级到等级 ${tileData.buildingLevel + 1}` : "已达最高等级"}
+              </span>
 
-          {canUpgrade && (
-            <div className="flex gap-2 justify-center text-xs">
-              {Object.entries(upgradeCost).map(([resource, amount]) => (
-                <span
-                  key={resource}
-                  className={`
-                    flex items-center gap-0.5
-                    ${resources[resource as ResourceType] >= amount ? "text-green-400" : "text-red-400"}
-                  `}
-                >
-                  {RESOURCE_ICONS[resource as ResourceType]}
-                  {amount}
-                </span>
-              ))}
+              {canUpgrade && Object.keys(upgradeCost).length > 0 && (
+                <div className="flex gap-2 text-xs">
+                  {Object.entries(upgradeCost).map(([resource, amount]) => (
+                    <span
+                      key={resource}
+                      className={`
+                        flex items-center gap-0.5
+                        ${
+                          resources[resource as ResourceType] >= amount
+                            ? "text-green-300"
+                            : "text-red-300"
+                        }
+                      `}
+                    >
+                      {RESOURCE_ICONS[resource as ResourceType]}
+                      {amount}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
-        </button>
+          </Button>
+        </div>
 
         {/* 拆除按钮 */}
-        <button
-          onClick={onDemolish}
-          className="
-            w-full p-3 rounded-lg border-2 border-red-500
-            hover:bg-red-500/20 cursor-pointer transition-all
-          "
-        >
-          <div className="text-white font-medium">Demolish</div>
-          <div className="text-xs text-white/70 mt-1">Refund 50% of resources</div>
-        </button>
+        <Button variant="danger" fullWidth onClick={onDemolish} className="py-3">
+          <div className="flex flex-col items-center gap-1">
+            <span className="font-medium">拆除建筑</span>
+            <span className="text-xs text-white/70">返还 50% 资源</span>
+          </div>
+        </Button>
       </div>
-    </div>
+    </Panel>
   );
 }
